@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario: Analista de Datos en Helados Delicia</title>
+    <style>
+        :root {
+            --primary-color: #ec701f; /* Naranja para títulos y referencias */
+            --box-bg-color: #f7f6f2;  /* Hueso para los cuadros */
+            --page-bg-color: #fdfdfb;
+            --text-color: #333333;
+            --border-color: #e0e0e0;
+            --correct-color: #2a9d8f; /* Un verde para las respuestas correctas */
+            --incorrect-color: #e76f51; /* Un rojo/naranja para las incorrectas */
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            --border-radius: 8px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--page-bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 30px 40px;
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 25px;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: var(--text-color);
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            color: #6c757d;
+        }
+        
+        .question-block {
+            margin-bottom: 35px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .question-block p.question-text {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        
+        .scenario {
+            background-color: var(--box-bg-color);
+            border: 1px solid #e9e5d9;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            font-style: italic;
+            color: #555;
+            line-height: 1.5;
+        }
+        
+        .scenario strong {
+            font-style: normal;
+            color: #444;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .option {
+            display: block;
+            background: #fafafa;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .option:hover {
+            background-color: var(--box-bg-color);
+            border-color: var(--primary-color);
+        }
+
+        .option input[type="radio"] {
+            margin-right: 12px;
+        }
+        
+        .option code {
+            font-family: "Courier New", Courier, monospace;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        /* Estilos para el feedback después de evaluar */
+        .option.correct {
+            background-color: #eaf6f5;
+            border-color: var(--correct-color);
+            font-weight: bold;
+        }
+
+        .option.incorrect {
+            background-color: #fcece8;
+            border-color: var(--incorrect-color);
+        }
+
+        .feedback {
+            display: none;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: var(--box-bg-color);
+            border-radius: 5px;
+            font-size: 0.95em;
+            border-left: 3px solid var(--correct-color);
+        }
+
+        .submit-container {
+            text-align: center;
+            margin-top: 30px;
+        }
+        
+        #submit-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.3s ease;
+        }
+        
+        #submit-btn:hover {
+            transform: scale(1.05);
+            background-color: #d8641a;
+        }
+
+        #results-container {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            margin-top: 30px;
+            background-color: var(--box-bg-color);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--border-color);
+        }
+
+        #results-container h2 {
+            color: var(--primary-color);
+            font-size: 2em;
+        }
+        
+        #score {
+            font-size: 3em;
+            font-weight: bold;
+            color: var(--text-color);
+        }
+        
+        #feedback-message {
+            font-size: 1.2em;
+            margin-top: 10px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            color: var(--primary-color);
+            font-weight: 600;
+            font-family: "Courier New", Courier, monospace;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Cuestionario: Analista de Datos en Helados Delicia</h1>
+            <p>Tu misión: resolver los siguientes retos de negocio usando la fórmula de Excel correcta. ¡Demuestra tu talento!</p>
+        </header>
+
+        <form id="quiz-form">
+            <div class="scenario">
+                <strong>Contexto General:</strong> Tienes una tabla de ventas con las siguientes columnas:<br>
+                <strong>A:</strong> Zona (Norte, Sur, Centro) | <strong>B:</strong> Sabor (Chocolate, Fresa, Vainilla) | <strong>C:</strong> Vendedor (Ana, Luis) | <strong>F:</strong> Venta Total ($)
+            </div>
+
+            <!-- Pregunta 1: Reporte de Ventas por Zona -->
+            <div class="question-block" id="q1">
+                <p class="question-text">1. El gerente de la Zona Norte quiere saber las ventas totales del sabor "Chocolate Belga" solo en su zona. ¿Qué fórmula le da el dato exacto?</p>
+                <div class="options-container">
+                    <label class="option"><input type="radio" name="q1" value="a"> <code>=SUMAR.SI(F:F, A:A, "Norte")</code></label>
+                    <label class="option"><input type="radio" name="q1" value="b"> <code>=SUMAR.SI.CONJUNTO(F:F, A:A, "Norte", B:B, "Chocolate Belga")</code></label>
+                    <label class="option"><input type="radio" name="q1" value="c"> <code>=SUMAR.SI.CONJUNTO(A:A, "Norte", B:B, "Chocolate Belga", F:F)</code></label>
+                </div>
+                <div class="feedback"><strong>Explicación:</strong> <code>SUMAR.SI.CONJUNTO</code> es ideal para múltiples condiciones. Recuerda: el primer argumento es siempre lo que quieres sumar (Venta Total, F:F), seguido de las parejas de rangos y criterios (Zona y Sabor).</div>
+            </div>
+
+            <!-- Pregunta 2: Bono por Desempeño -->
+            <div class="question-block" id="q2">
+                <p class="question-text">2. Se dará un bono a las ventas que cumplan dos condiciones: ser de la Zona "Centro" (columna A) y superar los $500 (columna F). La fórmula debe devolver "Bono" o "Sin Bono". ¿Cuál es la correcta para la fila 2?</p>
+                <div class="options-container">
+                    <label class="option"><input type="radio" name="q2" value="a"> <code>=SI(A2="Centro" Y F2>500, "Bono", "Sin Bono")</code></label>
+                    <label class="option"><input type="radio" name="q2" value="b"> <code>=SI(O(A2="Centro", F2>500), "Bono", "Sin Bono")</code></label>
+                    <label class="option"><input type="radio" name="q2" value="c"> <code>=SI(Y(A2="Centro", F2>500), "Bono", "Sin Bono")</code></label>
+                </div>
+                 <div class="feedback"><strong>Explicación:</strong> La función <code>Y()</code> es crucial cuando todas las condiciones deben ser verdaderas. Se anida dentro de la prueba lógica de <code>SI()</code> para que la condición principal solo se cumpla si todo lo de adentro es cierto.</div>
+            </div>
+            
+            <!-- Pregunta 3: Búsqueda de Información de Vendedor -->
+            <div class="question-block" id="q3">
+                <p class="question-text">3. Quieres saber en qué zona trabaja la vendedora "Ana". Su nombre está en la columna C y la zona en la A. ¿Cuál es la forma más profesional de encontrarlo?</p>
+                 <div class="options-container">
+                    <label class="option"><input type="radio" name="q3" value="a"> <code>=INDICE(A:A, COINCIDIR("Ana", C:C, 0))</code></label>
+                    <label class="option"><input type="radio" name="q3" value="b"> <code>=BUSCARV("Ana", A:C, 1, FALSO)</code></label>
+                    <label class="option"><input type="radio" name="q3" value="c"> <code>=COINCIDIR("Ana", C:C, 0)</code></label>
+                </div>
+                <div class="feedback"><strong>Explicación:</strong> El dúo <code>INDICE</code> y <code>COINCIDIR</code> es superior. <code>COINCIDIR</code> localiza la fila de "Ana" en la columna C. <code>INDICE</code> usa esa fila para devolver el valor de la columna A (la Zona). Esto funciona incluso si insertas o eliminas columnas, a diferencia de BUSCARV.</div>
+            </div>
+            
+            <!-- Pregunta 4: Sabor con Mejor Venta Promedio -->
+             <div class="question-block" id="q4">
+                <p class="question-text">4. Para entender el rendimiento, necesitas la venta promedio del sabor "Fresa Silvestre" (columna B) pero solo de la vendedora "Ana" (columna C). ¿Qué fórmula te da esta métrica clave?</p>
+                 <div class="options-container">
+                    <label class="option"><input type="radio" name="q4" value="a"> <code>=PROMEDIO(F:F)</code></label>
+                    <label class="option"><input type="radio" name="q4" value="b"> <code>=PROMEDIO.SI(C:C, "Ana", F:F)</code></label>
+                    <label class="option"><input type="radio" name="q4" value="c"> <code>=PROMEDIO.SI.CONJUNTO(F:F, B:B, "Fresa Silvestre", C:C, "Ana")</code></label>
+                </div>
+                <div class="feedback"><strong>Explicación:</strong> Al igual que su par de suma, <code>PROMEDIO.SI.CONJUNTO</code> es la herramienta para promedios con múltiples filtros. Se especifica primero el rango a promediar (F:F) y luego las condiciones de Sabor y Vendedor.</div>
+            </div>
+            
+             <!-- Pregunta 5: El Vendedor del Mes -->
+             <div class="question-block" id="q5">
+                <p class="question-text">5. ¡El gran premio! Quieres nombrar al "Vendedor del Mes" encontrando a quien realizó la venta individual más alta de todas. ¿Qué fórmula anidada te da el nombre del vendedor (columna C) que logró la máxima venta (columna F)?</p>
+                 <div class="options-container">
+                    <label class="option"><input type="radio" name="q5" value="a"> <code>=INDICE(C:C, COINCIDIR(MAX(F:F), F:F, 0))</code></label>
+                    <label class="option"><input type="radio" name="q5" value="b"> <code>=MAX(F:F) Y COINCIDIR(C:C)</code></label>
+                    <label class="option"><input type="radio" name="q5" value="c"> <code>=BUSCARV(MAX(F:F), F:C, 2, FALSO)</code></label>
+                </div>
+                <div class="feedback"><strong>Explicación:</strong> Esta es la cima de la anidación. <code>MAX(F:F)</code> encuentra la cifra de venta más alta. <code>COINCIDIR</code> busca la posición de esa cifra en la columna F. Finalmente, <code>INDICE</code> usa esa posición para devolver el nombre del Vendedor de la columna C. ¡Una solución elegante y potente!</div>
+            </div>
+        </form>
+
+        <div class="submit-container">
+            <button id="submit-btn" type="button">¡Ver Mi Desempeño!</button>
+        </div>
+
+        <div id="results-container">
+            <h2>Resultados de tu Análisis</h2>
+            <p id="score">3/5 Correctas</p>
+            <p id="feedback-message">¡Sigue practicando!</p>
+        </div>
+        
+        <footer>
+            UNR1 // raul@raulmontoya.com
+        </footer>
+    </div>
+
+    <script>
+        document.getElementById('submit-btn').addEventListener('click', function() {
+            const correctAnswers = {
+                q1: 'b',
+                q2: 'c',
+                q3: 'a',
+                q4: 'c',
+                q5: 'a'
+            };
+
+            let score = 0;
+            const totalQuestions = Object.keys(correctAnswers).length;
+
+            for (const question in correctAnswers) {
+                const options = document.querySelectorAll(`input[name="${question}"]`);
+                const questionBlock = document.getElementById(question);
+                const feedbackEl = questionBlock.querySelector('.feedback');
+
+                options.forEach(option => {
+                    const label = option.parentElement;
+                    
+                    if (option.value === correctAnswers[question]) {
+                        label.classList.add('correct');
+                        feedbackEl.style.display = 'block';
+                    }
+
+                    if (option.checked) {
+                        if (option.value === correctAnswers[question]) {
+                            score++;
+                        } else {
+                           label.classList.add('incorrect');
+                        }
+                    }
+                    option.disabled = true;
+                });
+            }
+            
+            const resultsContainer = document.getElementById('results-container');
+            const scoreEl = document.getElementById('score');
+            const feedbackMessageEl = document.getElementById('feedback-message');
+            
+            scoreEl.textContent = `${score} / ${totalQuestions} Correctas`;
+            
+            const percentage = (score / totalQuestions) * 100;
+            if (percentage === 100) {
+                feedbackMessageEl.textContent = "¡Análisis perfecto! Eres el Analista de Datos Estrella de Helados Delicia.";
+            } else if (percentage >= 60) {
+                feedbackMessageEl.textContent = "¡Gran trabajo! Tus reportes son precisos y confiables. Sigue así.";
+            } else {
+                feedbackMessageEl.textContent = "¡Buen comienzo! Revisa el feedback de cada pregunta para perfeccionar tus análisis.";
+            }
+
+            resultsContainer.style.display = 'block';
+            this.style.display = 'none'; 
+            
+            resultsContainer.scrollIntoView({ behavior: 'smooth' });
+        });
+    </script>
+</body>
+</html>
